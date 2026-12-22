@@ -1,0 +1,28 @@
+{
+  "name": "lms",
+  "version": "1.0.0",
+  "description": "This is LMS Project",
+  "homepage": "https://github.com/ratneshraj02/LMS#readme",
+  "bugs": {
+    "url": "https://github.com/ratneshraj02/LMS/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ratneshraj02/LMS.git"
+  },
+  "license": "ISC",
+  "author": "ratnesh kumar",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev" :"nodemon index.js"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0"
+  }
+}
