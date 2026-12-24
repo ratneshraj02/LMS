@@ -1,11 +1,30 @@
 import dotenv from 'dotenv';
 import express from 'express';
+import { rateLimit } from 'express-rate-limit';
 import morgan from 'morgan';
+import helmet from 'helmet';
+import ExpressMongoSanitize from 'express-mongo-sanitize';
+import hpp from 'hpp';
+import cookieParser from 'cookie-parser';
+import cors from 'cors';
 
 dotenv.config();
 
 const PORT = process.env.PORT;
 const app = express();
+
+//Global rate limiting
+const limiter = rateLimit({
+	windowMs: 15 * 60 * 1000, // 15 minutes
+	limit: 100, // Limit each IP to 100 requests per `window` (here, per 15 minutes).
+	message: 'Too many request from this IP, Try after sometimes!!',
+});
+
+//security middleware
+app.use(helmet());
+app.use('/api', limiter);
+app.use(hpp());
+app.use(ExpressMongoSanitize());
 
 //logging middleware
 if (process.env.NODE_ENV == 'development') {
@@ -14,6 +33,7 @@ if (process.env.NODE_ENV == 'development') {
 //Body Parser Middleware
 app.use(express.json({ limit: '10kb' }));
 app.use(express.urlencoded({ extended: true, limit: '10kb' }));
+app.use(cookieParser());
 
 //Global Error Handler
 app.use((er, req, res, next) => {
@@ -25,6 +45,24 @@ app.use((er, req, res, next) => {
 		...(process.env.NODE_ENV === 'development' && { stack: err.stack }),
 	});
 });
+
+//CORS Configuration
+app.use(
+	cors({
+		origin: process.env.CLIENT_URL || 'http://localhost:5173',
+		credentials: true,
+		methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'HEAD', 'OPTIONS'],
+		allowedHeaders: [
+			'Content-Type',
+			'Authorization',
+			'X-Requested-With',
+			'device-remember-token',
+			'Access-Control-Allow-Origin',
+			'Origin',
+			'Accept',
+		],
+	}),
+);
 
 //API route
 
